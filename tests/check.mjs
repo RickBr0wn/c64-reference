@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { instructionProblems, modeSizes } from './opcodes.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -32,10 +33,10 @@ check('every item is shown, with a unique id, title and summary', () => {
   assert.deepEqual(ids.filter((id, n) => ids.indexOf(id) !== n), [], 'duplicate ids');
 });
 
-check('instruction sizes match their addressing modes', () => {
-  const size = { Implied: 1, Immediate: 2, 'Zero page': 2, Relative: 2, Absolute: 3 };
+check('instruction sizes, cycles and flags match the official figures', () => {
+  assert.deepEqual(plain(C64.instructions).flatMap(instructionProblems), []);
   for (const i of C64.instructions) for (const f of i.forms) {
-    assert.equal(f.bytes, size[f.mode], `${i.title} ${f.mode}`);
+    assert.equal(f.bytes, modeSizes[f.mode], `${i.title} ${f.mode}`);
     assert.equal(C64.asm.findForm(f.syntax), f, `"${f.syntax}" is not recognised as ${i.title} ${f.mode}`);
   }
 });
@@ -75,6 +76,8 @@ function run(source, { maxPasses = Infinity } = {}) {
   // The top four bits of the colour registers always read back as 1.
   const store = (address, value) => { memory[address] = address >= 0xd020 && address <= 0xd021 ? value | 0xf0 : value; writes.push({ address, colour: value & 15, cycles }); };
   while (writes.length < maxPasses) {
+    assert.ok(cycles < 1e6, 'the sample is still running after a million cycles');
+    assert.ok(program[pc], 'the sample runs past its last line');
     const { op, operand, form } = program[pc++];
     cycles += form.cycles;
     const value = () => (operand.startsWith('#') ? number(operand) : memory[number(operand)]);

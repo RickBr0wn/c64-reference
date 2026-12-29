@@ -35,5 +35,6 @@ They validate the content and run the code samples in a tiny 6510 simulator.
 | `js/` | Displays the content, search and palette |
 | `css/` | Styling |
 | `tests/` | Content checks and the simulator |
+| `tools/` | Turns a pasted entry into a pull request |
 
-[CLAUDE.md](CLAUDE.md) has the full guide to adding content.
+[CLAUDE.md](CLAUDE.md) has the full guide to adding content. New entries can also be written by ChatGPT, using [docs/chatgpt.md](docs/chatgpt.md), and pasted into an issue form that opens a pull request.

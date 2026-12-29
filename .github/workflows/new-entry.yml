@@ -1,0 +1,42 @@
+# Turns a "New entry" issue into a pull request. Nothing is published until that is merged.
+name: New entry
+
+on:
+  issues:
+    types: [opened, edited]
+
+concurrency:
+  group: new-entry-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  add:
+    # The repository is public, so anyone can open an issue. Only the owner's are used.
+    if: >-
+      github.event.issue.user.login == github.repository_owner &&
+      github.actor == github.repository_owner &&
+      github.event.issue.state == 'open' &&
+      contains(github.event.issue.body, '### Entry JSON')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # Passed as variables, never pasted into a script, so issue text cannot run as a command.
+      BODY: ${{ github.event.issue.body }}
+      ISSUE: ${{ github.event.issue.number }}
+      BRANCH: entry/issue-${{ github.event.issue.number }}
+      BASE: ${{ github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Add the entry and open a pull request
+        run: bash tools/open-entry-pr.sh

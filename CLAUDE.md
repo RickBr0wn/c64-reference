@@ -25,6 +25,9 @@ Live site: https://rickbr0wn.github.io/c64-reference/
 | `js/palette.js` | The clickable colour palette. |
 | `js/app.js` | Assembles the page, sidebar, search and changelog. |
 | `tests/check.mjs` | Validates data and runs the code samples in a tiny 6510 simulator. |
+| `tests/opcodes.mjs` | Official sizes, cycles and flags that instructions are checked against. |
+| `tools/` | Turns an entry pasted into the "New entry" issue form into a pull request. |
+| `docs/chatgpt.md` | The entry format, written for ChatGPT. |
 
 Each data file adds to the global `C64` object. A section's `shows` names a collection, which also picks its renderer.
 
@@ -44,7 +47,11 @@ Every content change also needs a new entry at the top of `data/changelog.js`. T
 
 **New kind of content:** add a data file, a `<script>` tag in `index.html`, a section and a renderer in `js/render.js`. Reuse the existing helpers and styles.
 
-**New addressing mode:** also teach `findForm` in `js/asm.js` to recognise its syntax, and add its size to `tests/check.mjs`.
+**New addressing mode:** also teach `findForm` in `js/asm.js` to recognise its syntax, add its size and cycles to `tests/opcodes.mjs`, and list it in `docs/chatgpt.md`.
+
+**If the shape of an item changes:** update `fields` in `tools/add-entry.mjs` and the table in `docs/chatgpt.md` to match.
+
+**Entry written by ChatGPT:** with the JSON on the clipboard, `pbpaste | node tools/add-entry.mjs` adds it to `data/` without GitHub Actions. Then check and publish as below.
 
 ## Checking and publishing
 
