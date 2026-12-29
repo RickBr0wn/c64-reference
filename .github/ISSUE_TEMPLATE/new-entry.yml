@@ -1,0 +1,12 @@
+name: New entry
+description: Paste an entry written by ChatGPT. It is checked, then opened as a pull request.
+title: "New entry"
+body:
+  - type: textarea
+    id: entry
+    attributes:
+      label: Entry JSON
+      description: "The format is in docs/chatgpt.md. If something is wrong, a comment says what: edit this issue to try again. Only the repository owner's issues are processed."
+      render: json
+    validations:
+      required: true
